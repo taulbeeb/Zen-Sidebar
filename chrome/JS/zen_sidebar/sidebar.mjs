@@ -442,7 +442,6 @@ const CSS_TEXT = `
   background: rgba(0, 0, 0, 0.1);
   padding: 8px 0;
   box-sizing: border-box;
-  border-left: 1px solid var(--chrome-content-separator-color, rgba(128,128,128,0.12));
 }
 #zen-sidebar-toolbar-icons {
   display: flex; flex-direction: column;

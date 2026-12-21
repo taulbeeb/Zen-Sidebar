@@ -54,48 +54,69 @@ A Vivaldi/Edge-style web panel sidebar for [Zen Browser](https://zen-browser.app
 
 ## Prerequisites
 
-- [Zen Browser](https://zen-browser.app/) (or Firefox with fx-autoconfig)
-- [fx-autoconfig](https://github.com/nicoth-in/user.js#user-content-user-scripts) or equivalent userChrome.js loader installed
+- [Zen Browser](https://zen-browser.app/) (or Firefox with [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig))
 
-### Enable Required Preferences
-
-In `about:config`, set the following:
-
-| Preference | Value |
-|---|---|
-| `toolkit.legacyUserProfileCustomizations.stylesheets` | `true` |
+The installer sets up [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) automatically if it is not already present. On Zen installs that use Sine, the installer merges in the fx-autoconfig loader without removing Sine.
 
 ## Installation
 
-### Bundled (single file)
+### Quick install (recommended)
 
-1. Copy `zen_sidebar.uc.js` into your profile's `chrome/` folder (create it if it doesn't exist).
-2. Restart Zen Browser.
+```bash
+chmod +x install.sh
+./install.sh
+```
 
-### Modular (development)
+The installer will:
 
-1. **Locate your Zen Browser profile folder:**
-   - Open Zen Browser
-   - Go to `about:profiles`
-   - Find your active profile and click "Open Folder" next to the Root Directory
+1. Detect your active Zen Browser profile (or accept a path: `./install.sh /path/to/profile`)
+2. Install or merge [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) (profile loader + app `config.js` if needed)
+3. Copy `zen_sidebar.uc.js` into `chrome/JS/`
+4. Merge `userChrome.css` and enable `toolkit.legacyUserProfileCustomizations.stylesheets`
 
-2. **Copy files into your profile:**
-   ```
-   <profile-folder>/
-   └── chrome/
-       ├── userChrome.css
-       ├── JS/
-       │   ├── zen_sidebar.uc.mjs
-       │   └── zen_sidebar/
-       │       ├── sidebar.mjs
-       │       ├── panel_manager.mjs
-       │       ├── web_panel.mjs
-       │       ├── toolbar.mjs
-       │       └── sidebar.css
-       └── ...
-   ```
+You may be prompted for `sudo` when writing into the Zen application folder (e.g. `/Applications/Zen.app` on macOS).
 
-3. **Restart Zen Browser.**
+After install:
+
+1. Open `about:support` in Zen Browser
+2. Click **Clear startup cache…** and confirm
+3. Restart Zen Browser
+
+If the installer could not update Zen's `config.js` (common on macOS without sudo), add this block to `/Applications/Zen.app/Contents/Resources/config.js` (or your Zen install path), preserving any existing Sine loader:
+
+```js
+if (!Services.appinfo.inSafeMode) {
+  try {
+    const bootManifest = Services.dirsvc.get("UChrm", Ci.nsIFile);
+    bootManifest.append("utils");
+    bootManifest.append("chrome.manifest");
+    if (bootManifest.exists()) {
+      Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(bootManifest);
+      ChromeUtils.importESModule("chrome://userchromejs/content/boot.sys.mjs");
+    }
+  } catch (err) {}
+}
+```
+
+### Uninstall
+
+```bash
+./uninstall.sh
+```
+
+This removes the sidebar script only. fx-autoconfig and Sine are left in place since they may be used by other mods.
+
+### Manual install (advanced)
+
+1. Set up [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) in your Zen profile and application directory.
+2. Copy `zen_sidebar.uc.js` into `<profile>/chrome/JS/`.
+3. Copy or merge `chrome/userChrome.css` into your profile's `chrome/` folder.
+4. Set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true` in `about:config` or `user.js`.
+5. Clear startup cache via `about:support`, then restart.
+
+### Modular source (development)
+
+The repo also contains modular `.mjs` sources under `chrome/JS/zen_sidebar/` for development. The installer ships the bundled single-file `zen_sidebar.uc.js` build.
 
 ## Usage
 
